@@ -95,43 +95,6 @@ const updateGeneratedAt = () => {
     `${PAGE.generatedAtLabel}: ${formatted}`;
 };
 
-const updateStructuredData = () => {
-  const node = document.getElementById("structured-data");
-  if (!node) return;
-
-  const itemListElement = state.rows.map((row, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    item: {
-      "@type": "CollegeOrUniversity",
-      name: isChinese ? row.nameZh || row.nameEn : row.nameEn,
-      alternateName: isChinese
-        ? row.nameZh
-          ? row.nameEn
-          : undefined
-        : row.nameZh || undefined,
-      description: row.raw,
-    },
-  }));
-
-  node.textContent = JSON.stringify(
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: PAGE.pageTitle,
-      inLanguage: isChinese ? "zh-CN" : "en",
-      mainEntity: {
-        "@type": "ItemList",
-        name: PAGE.pageTitle,
-        numberOfItems: itemListElement.length,
-        itemListElement,
-      },
-    },
-    null,
-    2,
-  );
-};
-
 const renderRows = () => {
   const query = document.querySelector(".search")?.value.trim() || "";
   state.list?.visibleItems.forEach((entry) => {
@@ -194,8 +157,6 @@ const main = async () => {
     Object.assign(state, { rows: data.rows, generatedAt: data.generatedAt });
     status.textContent = "";
     updateGeneratedAt();
-    updateStructuredData();
-
     const valueNames = isChinese
       ? ["rowIndex", "nameEn", "nameZh", "rawSearch"]
       : ["rowIndex", "nameEn", "rawSearch"];
