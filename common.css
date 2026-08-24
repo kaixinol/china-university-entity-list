@@ -170,6 +170,11 @@ tbody tr:last-child td {
     line-height: 1.5;
 }
 
+.license {
+    width: 22%;
+    color: var(--ink);
+}
+
 .search-meta {
     display: none;
 }
@@ -185,8 +190,8 @@ mark {
         flex-direction: column;
     }
 
-    th:nth-child(2),
-    td:nth-child(2) {
+    th:nth-child(3),
+    td:nth-child(3) {
         display: none;
     }
 

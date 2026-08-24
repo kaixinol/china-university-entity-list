@@ -73,6 +73,21 @@ const highlight = (value, query) => {
   return escaped.replace(new RegExp(`(${pattern})`, "ig"), "<mark>$1</mark>");
 };
 
+const highlightHtml = (html, query) => {
+  if (!query) return html;
+
+  const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(${pattern})`, "ig");
+  return html
+    .split(/(<[^>]+>)/)
+    .map((segment) =>
+      segment.startsWith("<") ? segment : segment.replace(re, "<mark>$1</mark>"),
+    )
+    .join("");
+};
+
+const stripHtml = (html) => String(html).replace(/<[^>]+>/g, " ");
+
 const updateCount = () => {
   document.getElementById("count").textContent =
     state.list?.visibleItems.length || 0;
@@ -104,8 +119,12 @@ const renderRows = () => {
       displayName,
       query,
     );
-    entry.elm.querySelector(".detailsDisplay").innerHTML = highlight(
+    entry.elm.querySelector(".detailsDisplay").innerHTML = highlightHtml(
       row.raw,
+      query,
+    );
+    entry.elm.querySelector(".licenseDisplay").innerHTML = highlightHtml(
+      row.licenseReviewPolicyHtml,
       query,
     );
   });
@@ -134,7 +153,8 @@ const loadData = async () => {
     rows: englishRows.map((item) => ({
       nameEn: item.name,
       nameZh: chineseMap.get(item.name) || "",
-      raw: item.raw,
+      raw: item.raw || "",
+      licenseReviewPolicyHtml: item.licenseReviewPolicyHtml || "",
     })),
   };
 };
@@ -158,12 +178,14 @@ const main = async () => {
     status.textContent = "";
     updateGeneratedAt();
     const valueNames = isChinese
-      ? ["rowIndex", "nameEn", "nameZh", "rawSearch"]
-      : ["rowIndex", "nameEn", "rawSearch"];
+      ? ["rowIndex", "nameEn", "nameZh", "rawSearch", "licenseSearch"]
+      : ["rowIndex", "nameEn", "rawSearch", "licenseSearch"];
     state.list = new List("entities", {
       valueNames,
-      searchColumns: isChinese ? ["nameEn", "nameZh", "rawSearch"] : ["nameEn", "rawSearch"],
-      item: `<tr><td class="name"><span class="nameDisplay"></span><span class="rowIndex search-meta"></span><span class="nameEn search-meta"></span>${isChinese ? '<span class="nameZh search-meta"></span>' : ""}</td><td class="raw"><span class="detailsDisplay"></span><span class="rawSearch search-meta"></span></td></tr>`,
+      searchColumns: isChinese
+        ? ["nameEn", "nameZh", "rawSearch", "licenseSearch"]
+        : ["nameEn", "rawSearch", "licenseSearch"],
+      item: `<tr><td class="name"><span class="nameDisplay"></span><span class="rowIndex search-meta"></span><span class="nameEn search-meta"></span>${isChinese ? '<span class="nameZh search-meta"></span>' : ""}</td><td class="raw"><span class="detailsDisplay"></span><span class="rawSearch search-meta"></span></td><td class="license"><span class="licenseDisplay"></span><span class="licenseSearch search-meta"></span></td></tr>`,
     });
 
     state.list.add(
@@ -171,7 +193,8 @@ const main = async () => {
         rowIndex: String(index),
         nameEn: row.nameEn,
         ...(isChinese ? { nameZh: row.nameZh } : {}),
-        rawSearch: row.raw,
+        rawSearch: stripHtml(row.raw),
+        licenseSearch: stripHtml(row.licenseReviewPolicyHtml),
       })),
     );
 
